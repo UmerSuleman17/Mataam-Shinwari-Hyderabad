@@ -1,8 +1,7 @@
 export default function feedbackLimit() {}
 
 export const config = {
-  path: '/api/feedback',
-  method: 'POST',
+  path: ['/feedback', '/api/feedback'],
   rateLimit: {
     windowLimit: 30,
     windowSize: 60,
