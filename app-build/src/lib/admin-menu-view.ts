@@ -45,6 +45,11 @@ const styles = `
   .visibility.hidden { color: #8e2026 }
   .notice { margin-top: 1rem; padding: .75rem 1rem; background: #eaf3e8; border: 1px solid #9bba96; border-radius: .5rem }
   .notice.error { background: #fff0ed; border-color: #be776a; color: #6a181d }
+  .photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin-top: 1rem }
+  .photos figure { margin: 0 }
+  .photos img { display: block; width: 100%; height: 12rem; object-fit: contain; background: #f7f1e5; border-radius: .4rem }
+  .photos button { margin-top: .5rem }
+  .catalog { margin-top: 1rem }
   @media (min-width: 42rem) {
     .cards, .item-fields { grid-template-columns: repeat(2, minmax(0, 1fr)) }
     .compact-fields { grid-template-columns: minmax(0, 1fr) auto }
@@ -123,6 +128,19 @@ export function adminMenuPage(snapshot: MenuSnapshot, categoryId: string | null,
         </form>
       </section>
     </div>
+    <section class="card" aria-labelledby="photos-title">
+      <h2 id="photos-title">Picture menu</h2>
+      <p class="muted">Upload up to six photographs of the printed menu. JPEG, PNG or WebP, up to 1 MB each.</p>
+      <form action="/admin/menu" method="post" enctype="multipart/form-data" class="fields compact-fields">
+        ${hidden('version', version)}${hidden('action', 'add-photo')}
+        ${active ? hidden('categoryId', active.id) : ''}
+        <label>Menu photo <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label>
+        <button type="submit">Upload photo</button>
+      </form>
+      <div class="photos">
+        ${(catalog.photos ?? []).map((photo, index) => `<figure><img src="/menu/photo/${e(photo.id)}" alt="Menu photo ${index + 1}"><form action="/admin/menu" method="post">${hidden('version', version)}${hidden('action', 'remove-photo')}${hidden('photoId', photo.id)}${active ? hidden('categoryId', active.id) : ''}<button type="submit">Remove photo ${index + 1}</button></form></figure>`).join('')}
+      </div>
+    </section>
     <section id="menu-editor" class="card catalog" aria-labelledby="menu-title">
       <h2 id="menu-title">Menu editor</h2>
       <nav class="tabs" aria-label="Edit a menu category">

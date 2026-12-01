@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto';
 export type OpeningHours = { opens: string; closes: string };
 export type MenuItem = { id: string; name: string; price: string; visible: boolean };
 export type MenuCategory = { id: string; name: string; items: MenuItem[] };
-export type MenuCatalog = { categories: MenuCategory[]; hours: OpeningHours };
+export type MenuPhoto = { id: string; src: string };
+export type MenuCatalog = { categories: MenuCategory[]; hours: OpeningHours; photos?: MenuPhoto[] };
 export type MenuSnapshot = { catalog: MenuCatalog; version: string };
 export type MenuStore = {
   read: () => Promise<MenuSnapshot | null>;
@@ -37,12 +38,26 @@ const pricePart = /^(?:[\p{L}\p{N}][\p{L}\p{N} .()'’/]*\s)?(?:\d{1,3}(?:,\d{3}
 
 type EditResult = { catalog: MenuCatalog; categoryId?: string } | { error: string };
 
-export function applyMenuEdit(current: MenuCatalog, form: URLSearchParams): EditResult {
+export function applyMenuEdit(current: MenuCatalog, form: URLSearchParams, photo?: MenuPhoto): EditResult {
   const action = form.get('action');
   const categoryId = form.get('categoryId');
   const catalog = structuredClone(current);
   const category = catalog.categories.find(entry => entry.id === categoryId);
   const name = form.get('name')?.trim() ?? '';
+
+  if (action === 'add-photo') {
+    if (!photo) return { error: 'Choose a menu photo.' };
+    if ((catalog.photos?.length ?? 0) >= 6) return { error: 'You can add up to six menu photos.' };
+    catalog.photos = [...(catalog.photos ?? []), photo];
+    return { catalog, categoryId: category?.id };
+  }
+
+  if (action === 'remove-photo') {
+    const photos = catalog.photos ?? [];
+    if (!photos.some(entry => entry.id === form.get('photoId'))) return { error: 'That photo could not be found.' };
+    catalog.photos = photos.filter(entry => entry.id !== form.get('photoId'));
+    return { catalog, categoryId: category?.id };
+  }
 
   if (action === 'edit-hours') {
     const opens = form.get('opens') ?? '';

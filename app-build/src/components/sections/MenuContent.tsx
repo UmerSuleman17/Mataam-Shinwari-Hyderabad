@@ -11,6 +11,21 @@ export default function MenuContent({ catalog }: { catalog: MenuCatalog | null }
 
   return (
     <div className="site-shell site-section max-w-6xl">
+      {!!catalog?.photos?.length && (
+        <section aria-labelledby="picture-menu-heading" className="mb-12">
+          <h2 id="picture-menu-heading" className="text-center font-playfair text-3xl text-charcoal">Picture Menu</h2>
+          <p className="mt-2 text-center text-sm text-main/75">Select a photo to view it at full size.</p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            {catalog.photos.map((photo, index) => (
+              <a key={photo.id} href={`/menu/photo/${photo.id}`} target="_blank" rel="noopener noreferrer" aria-label={`Open menu photo ${index + 1} at full size`} className="overflow-hidden rounded-xl border border-maroon/15 bg-warm-white p-2">
+                {/* Uploaded menu pages have varying dimensions and must remain fully legible. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/menu/photo/${photo.id}`} alt={`Printed menu page ${index + 1}`} className="h-auto w-full rounded-lg" />
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
       <section aria-labelledby="full-menu-heading">
         <h2 id="full-menu-heading" className="sr-only">Menu and prices</h2>
         {categories.length ? (

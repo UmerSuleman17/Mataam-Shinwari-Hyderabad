@@ -49,6 +49,18 @@ test('the staff view encodes menu names and versions in HTML', () => {
   assert.doesNotMatch(html, /<Sides>/);
 });
 
+test('menu photos can be added and removed without changing existing dishes', () => {
+  const original = seed();
+  const photo = { id: 'photo-1', src: 'data:image/jpeg;base64,/9j/' };
+  const added = applyMenuEdit(original, new URLSearchParams({ action: 'add-photo' }), photo);
+  assert.deepEqual(added.catalog.photos, [photo]);
+  assert.equal(original.photos, undefined);
+  const removed = edit(added.catalog, { action: 'remove-photo', photoId: photo.id });
+  assert.deepEqual(removed.catalog.photos, []);
+  assert.deepEqual(removed.catalog.categories, original.categories);
+  assert.ok(edit(added.catalog, { action: 'remove-photo', photoId: 'missing' }).error);
+});
+
 test('local menu edits survive reopening and stale or simultaneous saves cannot overwrite them', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'mataam-menu-'));
   try {
