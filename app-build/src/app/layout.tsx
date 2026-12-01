@@ -42,7 +42,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${fontVariables} antialiased`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${fontVariables} antialiased`}>
       <body className="min-h-screen bg-cream text-text-main">
         {children}
       </body>

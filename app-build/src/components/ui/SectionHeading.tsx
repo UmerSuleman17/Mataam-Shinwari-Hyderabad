@@ -1,7 +1,3 @@
-'use client';
-
-import { motion } from 'framer-motion';
-
 interface SectionHeadingProps {
   urduTitle: string;
   englishTitle: string;
@@ -16,25 +12,24 @@ export default function SectionHeading({
   light = false,
 }: SectionHeadingProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.6, ease: 'easeOut' }}
+    <div
       className={`flex flex-col ${centered ? 'items-center text-center' : 'items-start text-left'}`}
     >
-      <h2 
-        dir="rtl" 
-        className={`font-gulzar text-3xl md:text-4xl mb-2 ${light ? 'text-flame' : 'text-maroon'}`}
-      >
-        {urduTitle}
+      <h2 className="flex flex-col gap-1">
+        <span
+          lang="ur"
+          dir="rtl"
+          className={`font-gulzar text-3xl leading-[1.45] sm:text-4xl ${light ? 'text-flame-light' : 'text-maroon'}`}
+        >
+          {urduTitle}
+        </span>
+        <span
+          className={`max-w-[25ch] text-balance font-playfair text-xl leading-tight tracking-wide sm:text-3xl ${light ? 'text-warm-white' : 'text-charcoal'}`}
+        >
+          {englishTitle}
+        </span>
       </h2>
-      <h3 
-        className={`font-playfair text-2xl md:text-3xl uppercase tracking-wide mb-4 ${light ? 'text-warm-white' : 'text-charcoal'}`}
-      >
-        {englishTitle}
-      </h3>
-      <div className="w-20 h-[2px] bg-flame/50" />
-    </motion.div>
+      <div aria-hidden="true" className="mt-4 h-px w-14 bg-flame/65 sm:w-20" />
+    </div>
   );
 }

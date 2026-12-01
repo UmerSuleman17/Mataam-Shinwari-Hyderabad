@@ -7,21 +7,23 @@ import Reviews from "@/components/sections/Reviews";
 import VisitUs from "@/components/sections/VisitUs";
 import Navbar from "@/components/ui/Navbar";
 import Footer from "@/components/ui/Footer";
-import Preloader from "@/components/ui/Preloader";
+import { readMenu } from "@/lib/menu-store";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const menu = await readMenu().catch(() => null);
   return (
     <>
-      <Preloader />
       <Navbar />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Hero />
         <BrandIntro />
         <SignatureDishes />
         <FireToTable />
         <Experience />
         <Reviews />
-        <VisitUs />
+        <VisitUs hours={menu?.catalog.hours ?? null} />
       </main>
       <Footer />
     </>

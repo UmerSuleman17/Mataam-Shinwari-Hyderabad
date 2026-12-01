@@ -1,219 +1,134 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
 const navLinks = [
-  { label: "Home", href: "/#hero", isSection: true },
-  { label: "Our Story", href: "/#story", isSection: true },
-  { label: "Signature Menu", href: "/menu", isSection: false },
-  { label: "Gallery", href: "/#gallery", isSection: true },
-  { label: "Visit Us", href: "/#visit", isSection: true },
+  { label: "Home", href: "/#hero" },
+  { label: "Our Story", href: "/#story" },
+  { label: "Menu", href: "/menu" },
+  { label: "Gallery", href: "/#gallery" },
+  { label: "Visit Us", href: "/#visit" },
 ];
 
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
+
 export default function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const { scrollY } = useScroll();
   const pathname = usePathname();
   const isHome = pathname === "/";
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setIsScrolled(latest > 60);
-  });
+  const isScrolled = useSyncExternalStore(subscribeToScroll, () => window.scrollY > 32, () => false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const showSolidBg = isScrolled || !isHome;
 
   useEffect(() => {
-    if (isMobileOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) dialogRef.current?.close();
     };
-  }, [isMobileOpen]);
-
-  const handleNavClick = (href: string) => {
-    setIsMobileOpen(false);
-
-    // If we're on the homepage and clicking a section link, smooth scroll
-    if (isHome && href.startsWith("/#")) {
-      const sectionId = href.replace("/", "");
-      const el = document.querySelector(sectionId);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-        return;
-      }
-    }
-    // Otherwise, navigate via Link (handled by the Link component)
-  };
-
-  // On menu page, navbar should always have a solid background
-  const showSolidBg = isScrolled || !isHome;
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
 
   return (
     <>
-      <motion.header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${
-          showSolidBg
-            ? "bg-cream/95 backdrop-blur-md shadow-sm"
-            : "bg-transparent"
-        }`}
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.6, delay: isHome ? 2.2 : 0.2 }}
-      >
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 md:h-20">
-            {/* Logo */}
-            <Link href="/" className="flex items-center gap-3 group">
-              <div className="relative w-10 h-10 md:w-12 md:h-12">
-                <Image
-                  src="/images/logo.jpeg"
-                  alt="Mataam Shinwari"
-                  fill
-                  className="object-contain rounded-full"
-                  sizes="48px"
-                />
-              </div>
-              <div className="hidden sm:block">
-                <p
-                  className={`font-[family-name:var(--font-playfair)] text-sm tracking-[0.2em] uppercase transition-colors duration-300 ${
-                    showSolidBg ? "text-charcoal" : "text-warm-white"
-                  }`}
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-cream focus:text-charcoal focus:px-4 focus:py-3">
+        Skip to main content
+      </a>
+      <header className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-250 motion-reduce:transition-none ${
+        showSolidBg
+          ? "border-charcoal/10 bg-cream text-charcoal"
+          : "border-warm-white/15 bg-charcoal/85 text-warm-white"
+      }`}>
+        <nav aria-label="Main navigation" className="site-shell flex h-[var(--site-header-height)] items-center justify-between gap-5">
+          <Link href="/" className="flex items-center gap-3">
+            <Image
+              src="/images/logo.jpeg"
+              alt=""
+              width={48}
+              height={48}
+              className="size-10 shrink-0 rounded-full lg:size-12"
+            />
+            <span className="font-playfair text-sm tracking-widest uppercase sm:text-base">
+              Mataam Shinwari
+            </span>
+          </Link>
+
+          <ul className="hidden items-center gap-7 lg:flex xl:gap-9">
+            {navLinks.map(({ label, href }) => (
+              <li key={href}>
+                <Link
+                  href={isHome && href.startsWith("/#") ? href.slice(1) : href}
+                  aria-current={pathname === href ? "page" : undefined}
+                  className="inline-flex min-h-11 items-center font-manrope text-xs font-semibold tracking-widest uppercase underline-offset-8 hover:underline aria-[current=page]:underline"
                 >
-                  Mataam Shinwari
-                </p>
-              </div>
-            </Link>
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-8">
-              {navLinks.map((link) => {
-                // Section links on homepage use button for smooth scroll
-                if (link.isSection && isHome) {
-                  return (
-                    <button
-                      key={link.label}
-                      onClick={() => handleNavClick(link.href)}
-                      className={`font-[family-name:var(--font-manrope)] text-xs tracking-[0.15em] uppercase transition-colors duration-300 hover:text-flame ${
-                        showSolidBg ? "text-charcoal" : "text-warm-white"
-                      }`}
-                    >
-                      {link.label}
-                    </button>
-                  );
-                }
-
-                // All other cases use Link for navigation
-                return (
-                  <Link
-                    key={link.label}
-                    href={link.href}
-                    className={`font-[family-name:var(--font-manrope)] text-xs tracking-[0.15em] uppercase transition-colors duration-300 hover:text-flame ${
-                      showSolidBg ? "text-charcoal" : "text-warm-white"
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileOpen(!isMobileOpen)}
-              className={`md:hidden p-2 transition-colors duration-300 ${
-                showSolidBg ? "text-charcoal" : "text-warm-white"
-              }`}
-              aria-label="Toggle menu"
-            >
-              {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
-        </nav>
-      </motion.header>
-
-      {/* Mobile Menu Overlay */}
-      <AnimatePresence>
-        {isMobileOpen && (
-          <motion.div
-            className="fixed inset-0 z-50 bg-charcoal"
-            initial={{ opacity: 0, x: "100%" }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: "100%" }}
-            transition={{ duration: 0.4, ease: [0.25, 1, 0.5, 1] as const }}
+          <button
+            type="button"
+            onClick={() => {
+              dialogRef.current?.showModal();
+              setIsMobileOpen(true);
+            }}
+            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-current/10 lg:hidden"
+            aria-expanded={isMobileOpen}
+            aria-controls="site-menu"
+            aria-haspopup="dialog"
+            aria-label="Open menu"
           >
+            <Menu size={24} />
+          </button>
+        </nav>
+      </header>
+
+      <dialog
+        id="site-menu"
+        ref={dialogRef}
+        onClose={() => setIsMobileOpen(false)}
+        aria-label="Main menu"
+        className="site-menu fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overscroll-contain border-0 bg-charcoal p-0 text-warm-white"
+      >
+        <div className="site-menu-content site-shell flex min-h-full flex-col">
+          <div className="flex min-h-[var(--site-header-height)] shrink-0 items-center justify-between gap-4 border-b border-warm-white/15">
+            <Image src="/images/logo.jpeg" alt="Mataam Shinwari" width={40} height={40} className="rounded-full" />
             <button
-              onClick={() => setIsMobileOpen(false)}
-              className="absolute top-5 right-5 text-warm-white p-2"
+              type="button"
+              autoFocus
+              onClick={() => dialogRef.current?.close()}
+              className="grid size-11 cursor-pointer place-items-center rounded-full hover:bg-warm-white/10"
               aria-label="Close menu"
             >
-              <X size={28} />
+              <X size={24} />
             </button>
-
-            <div className="flex flex-col items-center justify-center h-full gap-8">
-              <div className="relative w-20 h-20 mb-4">
-                <Image
-                  src="/images/logo.jpeg"
-                  alt="Mataam Shinwari"
-                  fill
-                  className="object-contain rounded-full"
-                  sizes="80px"
-                />
-              </div>
-
-              {navLinks.map((link, i) => {
-                if (link.isSection && isHome) {
-                  return (
-                    <motion.button
-                      key={link.label}
-                      onClick={() => handleNavClick(link.href)}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.1 + i * 0.08 }}
-                      className="font-[family-name:var(--font-playfair)] text-2xl text-warm-white tracking-wider uppercase hover:text-flame transition-colors duration-300"
-                    >
-                      {link.label}
-                    </motion.button>
-                  );
-                }
-
-                return (
-                  <motion.div
-                    key={link.label}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 + i * 0.08 }}
+          </div>
+          <nav aria-label="Mobile navigation" className="my-auto py-5">
+            <ul className="grid gap-1">
+              {navLinks.map(({ label, href }) => (
+                <li key={href}>
+                  <Link
+                    href={isHome && href.startsWith("/#") ? href.slice(1) : href}
+                    onClick={() => dialogRef.current?.close()}
+                    aria-current={pathname === href ? "page" : undefined}
+                    className="block rounded-lg px-3 py-3 font-playfair text-2xl leading-snug hover:bg-warm-white/10 aria-[current=page]:bg-warm-white/10"
                   >
-                    <Link
-                      href={link.href}
-                      onClick={() => setIsMobileOpen(false)}
-                      className="font-[family-name:var(--font-playfair)] text-2xl text-warm-white tracking-wider uppercase hover:text-flame transition-colors duration-300"
-                    >
-                      {link.label}
-                    </Link>
-                  </motion.div>
-                );
-              })}
-
-              <motion.p
-                className="font-[family-name:var(--font-gulzar)] text-xl text-flame/60 mt-6"
-                dir="rtl"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6 }}
-              >
-                ذائقہ روایت کا
-              </motion.p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </dialog>
     </>
   );
 }

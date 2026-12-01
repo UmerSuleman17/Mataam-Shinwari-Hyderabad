@@ -9,8 +9,8 @@ export const restaurantInfo = {
   province: 'Sindh',
   country: 'Pakistan',
   hours: {
-    weekdays: '12:00 PM – 12:00 AM',
-    weekends: '12:00 PM – 1:00 AM'
+    opens: '20:00',
+    closes: '02:00',
   },
   social: {
     instagram: 'https://www.instagram.com/mataam.shinwari.autobahn',

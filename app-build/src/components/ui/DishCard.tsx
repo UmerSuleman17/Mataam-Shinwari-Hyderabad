@@ -1,7 +1,4 @@
-'use client';
-
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 
 interface Dish {
   urduName: string;
@@ -16,39 +13,26 @@ interface DishCardProps {
 
 export default function DishCard({ dish }: DishCardProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.6, ease: 'easeOut' }}
-      className="flex flex-col group border-b-2 border-flame/20 pb-4"
-    >
-      <div className="relative w-full aspect-[4/3] overflow-hidden rounded-xl mb-4">
-        <motion.div
-          whileHover={{ scale: 1.05 }}
-          transition={{ duration: 0.6, ease: 'easeOut' }}
-          className="w-full h-full"
-        >
-          <Image
-            src={dish.image}
-            alt={dish.englishName}
-            fill
-            quality={85}
-            className="object-cover"
-          />
-        </motion.div>
+    <article className="group flex h-full min-w-0 flex-col border-b border-maroon/20 pb-5">
+      <div className="relative mb-3 aspect-[4/3] w-full overflow-hidden rounded-xl bg-charcoal">
+        <Image
+          src={dish.image}
+          alt={dish.englishName}
+          fill
+          sizes="(min-width: 1280px) 390px, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 94vw"
+          quality={85}
+          className="food-photo motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]"
+        />
       </div>
-      <div className="flex flex-col space-y-2 px-2">
-        <h3 className="font-gulzar text-xl text-maroon" dir="rtl">
-          {dish.urduName}
+      <div className="flex flex-col gap-2">
+        <h3 className="flex flex-col gap-0.5">
+          <span className="self-start font-gulzar text-xl leading-[1.45] text-maroon" lang="ur" dir="rtl">{dish.urduName}</span>
+          <span className="font-playfair text-lg font-semibold text-charcoal">{dish.englishName}</span>
         </h3>
-        <h4 className="font-playfair text-lg uppercase tracking-wider text-charcoal">
-          {dish.englishName}
-        </h4>
-        <p className="font-inter text-sm text-main/70">
+        <p className="text-sm leading-relaxed text-main/80">
           {dish.description}
         </p>
       </div>
-    </motion.div>
+    </article>
   );
 }

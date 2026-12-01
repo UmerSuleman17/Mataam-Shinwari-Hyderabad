@@ -1,52 +1,35 @@
-'use client';
-
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import SectionHeading from '@/components/ui/SectionHeading';
 
 export default function BrandIntro() {
   return (
-    <section id="story" className="py-20 md:py-32 bg-cream paper-texture">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="story" className="site-anchor site-section bg-cream paper-texture">
+      <div className="site-shell">
         <SectionHeading 
           urduTitle="ہماری کہانی" 
           englishTitle="A TASTE ROOTED IN TRADITION" 
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center mt-16">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.8 }}
-            className="flex flex-col"
-          >
-            <p className="font-[family-name:var(--font-cormorant)] text-xl md:text-2xl text-main/80 leading-relaxed">
+        <div className="section-gap mx-auto grid max-w-5xl items-center gap-6 md:grid-cols-2 md:gap-12 lg:gap-16">
+          <div className="space-y-4">
+            <p className="font-cormorant text-2xl leading-snug text-main md:text-3xl">
               At Mataam Shinwari, every dish tells a story of tradition. Rooted in the rich culinary heritage of Shinwari cuisine, we bring the authentic flavours of the frontier to the heart of Hyderabad.
             </p>
-            <p className="font-[family-name:var(--font-inter)] text-base text-main/60 mt-6">
+            <p className="text-sm leading-relaxed text-main/80 sm:text-base">
               From our signature Peshawari Karahi prepared over open flames to our slow-cooked Dum Pukht, every recipe is a tribute to generations of culinary mastery. We don&apos;t just serve food &mdash; we serve an experience.
             </p>
-            <p className="font-[family-name:var(--font-manrope)] text-xs text-main/30 italic mt-8">
-              *Restaurant story to be finalized with the owner
-            </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="relative rounded-2xl overflow-hidden aspect-[4/5] shadow-2xl"
-          >
+          <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-charcoal">
             <Image
               src="/images/peshawari-karahi.jpeg"
               alt="Peshawari Karahi"
               fill
+              sizes="(min-width: 1120px) 480px, (min-width: 768px) 45vw, 94vw"
               quality={85}
-              className="object-cover"
+              className="food-photo"
             />
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
