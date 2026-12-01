@@ -67,7 +67,7 @@ To investigate a review, open the production feedback store in Netlify under Dat
 
 Netlify Blobs is required for storage; the feedback API returns an error outside a configured Netlify environment. Test with an isolated Netlify deployment or Netlify Dev, not a production store: site-wide stores are shared across deploys. Public reads show up to 50 recent submissions. One Netlify edge rule applies a shared limit of 30 requests per minute per IP and domain across `/feedback` and `/api/feedback`; a second protects the admin page. Verify both rules in the deploy log. Enforcement may be delayed and shared restaurant networks may reach the limit. Moderation is not yet implemented; assess abuse protection before publication.
 
-The private staff page is `/admin/feedback`. Configure a separate, random `FEEDBACK_ADMIN_PASSWORD` of at least 24 characters as a secret in the appropriate Netlify deploy context, scoped to Functions. Sign in with username `admin` and that password. Keep the password separate from the guest QR code. The page is unavailable until configured; the Netlify edge rule limits access attempts per IP and domain.
+The private staff page is `/admin/feedback`. Configure a separate, random `FEEDBACK_ADMIN_PASSWORD` of at least 24 characters as a secret in the appropriate Netlify deploy context, scoped to Functions. Sign in with that password. Keep the password separate from the guest QR code. The page is unavailable until configured; the Netlify edge rule limits access attempts per IP and domain.
 
 ## Restaurant admin
 
